@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="noche" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#020617"/>
+      <stop offset="1" stop-color="#1e293b"/>
+    </linearGradient>
+    <radialGradient id="lava" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fed7aa"/>
+      <stop offset="0.4" stop-color="#f97316"/>
+      <stop offset="1" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="humo" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#noche)"/>
+  <g fill="#e2e8f0">
+    <circle cx="120" cy="90" r="2"/><circle cx="310" cy="160" r="1.5"/>
+    <circle cx="520" cy="60" r="2"/><circle cx="700" cy="140" r="1.5"/>
+    <circle cx="950" cy="80" r="2"/><circle cx="1180" cy="170" r="1.5"/>
+    <circle cx="1380" cy="60" r="2"/><circle cx="1500" cy="200" r="1.5"/>
+    <circle cx="240" cy="260" r="1"/><circle cx="860" cy="250" r="1"/>
+    <circle cx="1060" cy="300" r="1.2"/><circle cx="1450" cy="330" r="1"/>
+  </g>
+  <circle cx="1280" cy="200" r="70" fill="#e2e8f0" opacity="0.9"/>
+  <circle cx="1310" cy="180" r="62" fill="#1e293b" opacity="0.85"/>
+  <path d="M0 620 L250 430 L420 560 L620 360 L820 560 L1000 420 L1250 600 L1450 470 L1600 580 V1000 H0Z" fill="#1e293b"/>
+  <path d="M520 1000 L760 262 L1000 1000Z" fill="#0f172a"/>
+  <ellipse cx="760" cy="265" rx="58" ry="18" fill="url(#lava)"/>
+  <path d="M760 270 L700 420 M760 270 L790 480 M760 270 L740 560" stroke="#f97316" stroke-width="5" stroke-opacity="0.7" fill="none"/>
+  <g fill="#94a3b8" filter="url(#humo)" opacity="0.5">
+    <circle cx="745" cy="200" r="40"/>
+    <circle cx="770" cy="150" r="55"/>
+    <circle cx="735" cy="95" r="70"/>
+  </g>
+  <path d="M0 800 Q200 740 420 800 T880 790 T1350 800 T1600 770 V1000 H0Z" fill="#0f172a"/>
+  <path d="M0 880 Q320 840 640 890 T1280 870 T1600 890 V1000 H0Z" fill="#020617"/>
+</svg>

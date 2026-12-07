@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block contenido %}
+<style>
+    .hero { text-align: center; padding: 40px 0 10px; }
+    .hero img { width: 120px; height: 120px; animation: flotar 4s ease-in-out infinite;
+                filter: drop-shadow(0 0 22px rgba(56,189,248,.6)); }
+    .hero h1 { font-size: 52px; letter-spacing: 3px; margin-top: 14px; }
+    .hero h1 em { font-style: normal;
+                  background: linear-gradient(90deg, #38bdf8, #6366f1, #38bdf8);
+                  background-size: 200% auto; -webkit-background-clip: text;
+                  background-clip: text; color: transparent; animation: brillo 4s linear infinite; }
+    .hero p { max-width: 680px; margin: 16px auto; line-height: 1.6; color: #cbd5e1; font-size: 17px; }
+    .sismograma { width: 100%; max-width: 700px; height: 90px; margin: 10px auto 0; display: block; }
+    .sismograma path { fill: none; stroke: #38bdf8; stroke-width: 3; stroke-linecap: round;
+                       stroke-dasharray: 1200; stroke-dashoffset: 1200;
+                       animation: trazar 3s ease-out forwards, latido 2.4s ease-in-out 3s infinite; }
+    @keyframes trazar { to { stroke-dashoffset: 0; } }
+    @keyframes latido { 0%,100% { filter: drop-shadow(0 0 0 #38bdf8); } 50% { filter: drop-shadow(0 0 6px #38bdf8); } }
+    .tarjetas .tarjeta strong { color: #38bdf8; font-size: 18px; }
+    .acciones { margin-top: 26px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+</style>
+
+<section class="hero">
+    <img src="{{ url_for('static', filename='logo.svg') }}" alt="Logo HOWGeo">
+    <h1>HOW<em>Geo</em></h1>
+    <p>
+        Centro de monitoreo sísmico. Crea tu cuenta, elige tu región y consulta
+        los sismos registrados por el Servicio Sismológico Nacional cerca de ti,
+        la actividad reciente de tu zona y recomendaciones de protección civil.
+    </p>
+
+    <svg class="sismograma" viewBox="0 0 700 90" preserveAspectRatio="none">
+        <path pathLength="1200"
+              d="M0 45 L120 45 L140 45 L155 20 L170 70 L185 30 L200 55 L215 45 L340 45 L355 10 L370 80 L385 35 L400 50 L415 45 L560 45 L575 25 L590 65 L605 40 L620 45 L700 45"/>
+    </svg>
+
+    <div class="acciones">
+        {% if session.usuario_id %}
+            <a class="boton" href="{{ url_for('panel') }}">Ir a mi panel</a>
+        {% else %}
+            <a class="boton" href="{{ url_for('registro') }}">Crear cuenta</a>
+            <a class="boton secundario" href="{{ url_for('login') }}">Ya tengo cuenta</a>
+        {% endif %}
+    </div>
+</section>
+
+<div class="tarjetas">
+    <div class="tarjeta">
+        <strong>Sismos de tu región</strong>
+        <p>Eventos de las últimas 24 horas, 3, 7 o 30 días dentro de un radio de 300 km.</p>
+    </div>
+    <div class="tarjeta">
+        <strong>Indicador de actividad</strong>
+        <p>Nivel de actividad cercana y los lugares con más eventos registrados.</p>
+    </div>
+    <div class="tarjeta">
+        <strong>Recomendaciones</strong>
+        <p>Qué hacer antes, durante y después de un sismo.</p>
+    </div>
+</div>
+
+<p class="aviso">
+    <strong>Aviso:</strong> HOWGeo muestra información descriptiva de sismos ya registrados.
+    No predice sismos y no sustituye el Sistema de Alerta Sísmica (SASMEX) ni las indicaciones
+    de Protección Civil.
+</p>
+{% endblock %}

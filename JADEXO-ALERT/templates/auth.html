@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Crear cuenta' if modo == 'registro' else 'Entrar' }} | HOWGeo{% endblock %}
+{% block contenido %}
+<h2 style="text-align:center;">{{ 'Crear cuenta' if modo == 'registro' else 'Iniciar sesión' }}</h2>
+
+<form method="post" action="{{ url_for('registro') if modo == 'registro' else url_for('login') }}">
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if modo == 'registro' %}
+        <label for="nombre">Nombre</label>
+        <input id="nombre" name="nombre" required value="{{ datos.get('nombre', '') }}">
+    {% endif %}
+
+    <label for="correo">Correo</label>
+    <input id="correo" name="correo" type="email" required value="{{ datos.get('correo', '') }}">
+
+    <label for="password">Contraseña</label>
+    <input id="password" name="password" type="password" required minlength="6">
+
+    {% if modo == 'registro' %}
+        <label for="region_id">Tu región</label>
+        <select id="region_id" name="region_id" required>
+            <option value="">Selecciona una región</option>
+            {% for r in regiones %}
+                <option value="{{ r.id }}"
+                    {% if datos.get('region_id') == r.id|string %}selected{% endif %}>
+                    {{ r.nombre }}
+                </option>
+            {% endfor %}
+        </select>
+    {% endif %}
+
+    <p style="margin-top: 20px;">
+        <button class="boton" type="submit" style="width:100%;">
+            {{ 'Crear cuenta' if modo == 'registro' else 'Entrar' }}
+        </button>
+    </p>
+
+    <p style="text-align:center; color:#94a3b8; font-size:14px;">
+        {% if modo == 'registro' %}
+            ¿Ya tienes cuenta? <a href="{{ url_for('login') }}" style="color:#38bdf8;">Entrar</a>
+        {% else %}
+            ¿No tienes cuenta? <a href="{{ url_for('registro') }}" style="color:#38bdf8;">Registrarse</a>
+        {% endif %}
+    </p>
+</form>
+{% endblock %}

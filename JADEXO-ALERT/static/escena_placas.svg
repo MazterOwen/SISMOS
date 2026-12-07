@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#050b18"/>
+      <stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+    <filter id="brillo" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="grilla" width="100" height="100" patternUnits="userSpaceOnUse">
+      <path d="M100 0 H0 V100" fill="none" stroke="#1e3a8a" stroke-opacity="0.35" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#fondo)"/>
+  <rect width="1600" height="1000" fill="url(#grilla)"/>
+  <g fill="none" stroke="#1d4ed8" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="14 10">
+    <path d="M300 120 C500 260 560 420 480 600 S380 860 520 1000"/>
+    <path d="M1050 0 C960 180 1120 360 1040 560 S1180 820 1100 1000"/>
+  </g>
+  <g fill="none" stroke="#f97316" stroke-width="6" filter="url(#brillo)" stroke-linecap="round">
+    <path d="M0 700 C260 640 420 760 640 700 S980 620 1200 690 S1450 760 1600 700"/>
+  </g>
+  <g fill="none" stroke="#fbbf24" stroke-width="3" stroke-opacity="0.8" stroke-linecap="round">
+    <path d="M0 740 C260 680 420 800 640 740 S980 660 1200 730 S1450 800 1600 740"/>
+  </g>
+  <g fill="#93c5fd" fill-opacity="0.45" font-family="Arial, sans-serif" font-size="30" letter-spacing="4">
+    <text x="120" y="420">PLACA NORTEAMERICANA</text>
+    <text x="1080" y="250">PLACA DEL PACÍFICO</text>
+    <text x="180" y="880">PLACA DE COCOS</text>
+  </g>
+  <g fill="#fbbf24" fill-opacity="0.85">
+    <circle cx="520" cy="780" r="5"/><circle cx="860" cy="700" r="4"/>
+    <circle cx="1140" cy="710" r="6"/><circle cx="330" cy="740" r="3"/>
+  </g>
+</svg>

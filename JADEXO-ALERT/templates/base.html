@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}HOWGeo{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        :root {
+            --azul: #38bdf8;
+            --indigo: #6366f1;
+            --texto: #e2e8f0;
+            --texto-suave: #94a3b8;
+            --cristal: rgba(17, 28, 48, 0.68);
+            --borde: rgba(56, 189, 248, 0.2);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--texto);
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #0b1220;
+        }
+
+        /* Fondo rotatorio: tres escenas que se alternan con fundido */
+        .fondo-rotatorio { position: fixed; inset: 0; z-index: -2; overflow: hidden; }
+        .fondo-rotatorio .capa {
+            position: absolute;
+            inset: -2%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            animation: rotar 18s ease-in-out infinite, acercar 18s ease-in-out infinite;
+        }
+        .fondo-rotatorio .capa:nth-child(1) { background-image: url('{{ url_for("static", filename="foto_1.jpg") }}'); }
+        .fondo-rotatorio .capa:nth-child(2) { background-image: url('{{ url_for("static", filename="foto_2.jpg") }}'); animation-delay: 6s, 6s; }
+        .fondo-rotatorio .capa:nth-child(3) { background-image: url('{{ url_for("static", filename="foto_3.jpg") }}'); animation-delay: 12s, 12s; }
+
+        @keyframes rotar {
+            0%   { opacity: 0; }
+            8%   { opacity: 1; }
+            33%  { opacity: 1; }
+            41%  { opacity: 0; }
+            100% { opacity: 0; }
+        }
+        @keyframes acercar {
+            from { transform: scale(1); }
+            to   { transform: scale(1.08); }
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(180deg, rgba(11,18,32,.6) 0%, rgba(11,18,32,.72) 60%, rgba(11,18,32,.9) 100%);
+            pointer-events: none;
+        }
+
+        /* ---------- Encabezado ---------- */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: rgba(11, 18, 32, 0.72);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--borde);
+            animation: bajar .6s ease both;
+        }
+
+        .marca {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .marca img {
+            width: 46px;
+            height: 46px;
+            animation: flotar 4s ease-in-out infinite;
+            filter: drop-shadow(0 0 10px rgba(56, 189, 248, .55));
+        }
+
+        .marca .nombre {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .marca .nombre em {
+            font-style: normal;
+            background: linear-gradient(90deg, #38bdf8, #6366f1, #38bdf8);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: brillo 4s linear infinite;
+        }
+
+        nav a {
+            position: relative;
+            color: var(--texto);
+            text-decoration: none;
+            margin-left: 22px;
+            font-weight: 600;
+            padding-bottom: 4px;
+        }
+
+        nav a::after {
+            content: "";
+            position: absolute;
+            left: 0; bottom: 0;
+            width: 0; height: 2px;
+            background: linear-gradient(90deg, var(--azul), var(--indigo));
+            transition: width .3s ease;
+        }
+
+        nav a:hover { color: var(--azul); }
+        nav a:hover::after { width: 100%; }
+
+        main {
+            padding: 30px 25px;
+            max-width: 1200px;
+            margin: auto;
+            animation: subir .7s ease both;
+        }
+
+        h1, h2 { margin: 0 0 12px; }
+        h2 { color: var(--azul); }
+
+        footer {
+            padding: 25px;
+            text-align: center;
+            color: var(--texto-suave);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* ---------- Botones ---------- */
+        .boton {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            background: linear-gradient(135deg, #0ea5e9, #6366f1);
+            color: #fff;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 15px;
+            text-decoration: none;
+            box-shadow: 0 6px 20px rgba(14, 165, 233, .35);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .boton::before {
+            content: "";
+            position: absolute;
+            top: 0; left: -75%;
+            width: 50%; height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255,255,255,.45), transparent);
+            transform: skewX(-20deg);
+        }
+
+        .boton:hover::before { animation: destello .9s ease; }
+        .boton:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 10px 28px rgba(99, 102, 241, .5);
+        }
+
+        .boton:active { transform: translateY(0) scale(.98); }
+        .boton:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+        .boton.secundario {
+            background: rgba(30, 41, 59, .7);
+            border: 1px solid var(--borde);
+            box-shadow: none;
+        }
+
+        .boton.secundario:hover { box-shadow: 0 0 18px rgba(56,189,248,.35); }
+
+        /* ---------- Tarjetas ---------- */
+        .tarjetas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .tarjeta {
+            background: var(--cristal);
+            backdrop-filter: blur(10px);
+            padding: 22px;
+            border: 1px solid var(--borde);
+            border-radius: 14px;
+            transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+            animation: subir .6s ease both;
+        }
+
+        .tarjetas .tarjeta:nth-child(2) { animation-delay: .1s; }
+        .tarjetas .tarjeta:nth-child(3) { animation-delay: .2s; }
+
+        .tarjeta:hover {
+            transform: translateY(-4px);
+            border-color: rgba(56, 189, 248, .6);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, .35), 0 0 22px rgba(56,189,248,.15);
+        }
+
+        .numero {
+            font-size: 34px;
+            font-weight: 800;
+            margin-top: 10px;
+            background: linear-gradient(90deg, #38bdf8, #a5b4fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .aviso {
+            background: rgba(30, 41, 59, .75);
+            border-left: 4px solid #f59e0b;
+            padding: 14px 18px;
+            border-radius: 10px;
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .nivel {
+            padding: 16px 18px;
+            border-radius: 10px;
+            font-size: 16px;
+            margin: 20px 0;
+            animation: subir .5s ease both;
+        }
+
+        .nivel-alta {
+            background: rgba(127, 29, 29, .8);
+            border-left: 5px solid #ef4444;
+            animation: pulso-rojo 2s ease-in-out infinite;
+        }
+        .nivel-moderada { background: rgba(120, 53, 15, .8); border-left: 5px solid #f59e0b; }
+        .nivel-baja     { background: rgba(20, 83, 45, .8); border-left: 5px solid #22c55e; }
+
+        /* ---------- Formularios ---------- */
+        form {
+            background: var(--cristal);
+            backdrop-filter: blur(12px);
+            padding: 28px;
+            border-radius: 16px;
+            border: 1px solid var(--borde);
+            max-width: 460px;
+            margin: auto;
+            animation: subir .6s ease both;
+            box-shadow: 0 20px 50px rgba(0,0,0,.4);
+        }
+
+        label {
+            display: block;
+            margin: 14px 0 6px;
+            color: var(--texto-suave);
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #26364d;
+            background: rgba(11, 18, 32, .85);
+            color: var(--texto);
+            font-size: 15px;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--azul);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, .25);
+        }
+
+        .error {
+            background: rgba(127, 29, 29, .9);
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+            animation: sacudir .5s ease;
+        }
+
+        /* ---------- Tablas y mapa ---------- */
+        .tabla { overflow-x: auto; border-radius: 12px; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--cristal);
+            backdrop-filter: blur(10px);
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #26364d;
+            font-size: 14px;
+        }
+
+        th { color: var(--azul); }
+        tbody tr { transition: background .2s; }
+        tbody tr:hover { background: rgba(56, 189, 248, .08); }
+
+        #mapa {
+            height: 420px;
+            border-radius: 14px;
+            margin: 20px 0;
+            border: 1px solid var(--borde);
+            box-shadow: 0 0 30px rgba(56, 189, 248, .12);
+        }
+
+        ul.recomendaciones li { margin: 8px 0; line-height: 1.5; }
+        .columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        @media (max-width: 760px) { .columnas { grid-template-columns: 1fr; } header { padding: 12px 16px; } }
+
+        /* ---------- Animaciones ---------- */
+        @keyframes subir {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes bajar {
+            from { opacity: 0; transform: translateY(-14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes flotar {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-5px); }
+        }
+        @keyframes brillo {
+            to { background-position: 200% center; }
+        }
+        @keyframes destello {
+            from { left: -75%; }
+            to   { left: 130%; }
+        }
+        @keyframes pulso-rojo {
+            0%, 100% { box-shadow: 0 0 0 rgba(239,68,68,0); }
+            50%      { box-shadow: 0 0 22px rgba(239,68,68,.45); }
+        }
+        @keyframes sacudir {
+            0%, 100% { transform: translateX(0); }
+            25%      { transform: translateX(-6px); }
+            75%      { transform: translateX(6px); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+<div class="fondo-rotatorio" aria-hidden="true">
+    <div class="capa"></div>
+    <div class="capa"></div>
+    <div class="capa"></div>
+</div>
+<header>
+    <a class="marca" href="{{ url_for('inicio') }}">
+        <img src="{{ url_for('static', filename='logo.svg') }}" alt="Logo HOWGeo">
+        <span class="nombre">HOW<em>Geo</em></span>
+    </a>
+    <nav>
+        {% if session.usuario_id %}
+            <a href="{{ url_for('panel') }}">Mi panel</a>
+            <a href="{{ url_for('logout') }}">Salir</a>
+        {% else %}
+            <a href="{{ url_for('login') }}">Entrar</a>
+            <a href="{{ url_for('registro') }}">Registrarse</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main>
+    {% block contenido %}{% endblock %}
+</main>
+
+<footer>
+    HOWGeo | Programación Funcional<br>
+    Héctor Owen Velasco Mendoza<br>
+    Fuente de sismos: Servicio Sismológico Nacional (UNAM), ssn.unam.mx<br>
+    Información descriptiva. No predice sismos ni sustituye las alertas oficiales.
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

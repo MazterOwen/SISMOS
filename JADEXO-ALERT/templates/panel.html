@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block titulo %}Mi panel | HOWGeo{% endblock %}
+{% block contenido %}
+<h2>Hola, {{ nombre }}</h2>
+<p style="color:#94a3b8;">Tu región: <strong style="color:#e2e8f0;">{{ region.nombre }}</strong>
+    · Radio de consulta: {{ radio_km }} km</p>
+
+<div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin: 18px 0;">
+    <label for="dias" style="margin:0;">Periodo:</label>
+    <select id="dias" style="width:auto;" onchange="cargar()">
+        <option value="1">Últimas 24 horas</option>
+        <option value="3">Últimos 3 días</option>
+        <option value="7" selected>Últimos 7 días</option>
+        <option value="30">Últimos 30 días</option>
+    </select>
+    <button class="boton" id="boton" onclick="actualizarSSN()">Actualizar desde el SSN</button>
+    <span id="estado" style="color:#94a3b8;">Cargando...</span>
+</div>
+
+<div id="nivel" class="nivel nivel-baja" style="display:none;"></div>
+
+<div class="tarjetas">
+    <div class="tarjeta">Sismos en tu radio<div class="numero" id="total">--</div></div>
+    <div class="tarjeta">Magnitud máxima (100 km)<div class="numero" id="maxima">--</div></div>
+    <div class="tarjeta">Sismo más cercano<div class="numero" id="cercano">--</div></div>
+</div>
+
+<div id="mapa"></div>
+
+<h2>Sismos recientes en tu radio</h2>
+<div class="tabla">
+    <table>
+        <thead>
+            <tr><th>Fecha (hora de México)</th><th>Lugar</th><th>Magnitud</th><th>Profundidad</th><th>Distancia a tu región</th></tr>
+        </thead>
+        <tbody id="sismos"></tbody>
+    </table>
+</div>
+
+<div class="columnas" style="margin-top: 25px;">
+    <div>
+        <h2>Lugares con más sismos</h2>
+        <div class="tabla">
+            <table>
+                <thead><tr><th>Lugar</th><th>Eventos</th></tr></thead>
+                <tbody id="lugares"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div>
+        <h2>Recomendaciones</h2>
+        <div class="tarjeta">
+            <strong>Antes</strong>
+            <ul class="recomendaciones">
+                <li>Identifica zonas seguras en cada habitación: lejos de ventanas y muebles altos.</li>
+                <li>Ten lista una mochila con agua, medicamentos, documentos y radio.</li>
+                <li>Conoce las rutas de evacuación de tu casa, escuela o trabajo.</li>
+            </ul>
+            <strong>Durante</strong>
+            <ul class="recomendaciones">
+                <li>Agáchate, cúbrete debajo de una mesa resistente y agárrate.</li>
+                <li>Aléjate de ventanas, espejos y objetos que puedan caer.</li>
+                <li>Si estás en la calle, aléjate de postes, cables y edificios.</li>
+                <li>No corras dentro de edificios ni uses elevadores.</li>
+            </ul>
+            <strong>Después</strong>
+            <ul class="recomendaciones">
+                <li>Revisa si hay heridos y da primeros auxilios si sabes hacerlo.</li>
+                <li>Revisa fugas de gas, cables dañados e inmuebles con grietas antes de entrar.</li>
+                <li>Mantente informado por fuentes oficiales y Protección Civil de tu municipio.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<p class="aviso" style="margin-top: 20px;">
+    Indicador informativo basado en sismos ya registrados por el SSN. No predice
+    sismos ni indica dónde ocurrirá el próximo. Para alertas oficiales consulta
+    el SASMEX y Protección Civil.
+</p>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const REGION = {{ region | tojson }};
+    const RADIO_KM = {{ radio_km }};
+
+    const mapa = L.map("mapa").setView([REGION.lat, REGION.lon], 7);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19
+    }).addTo(mapa);
+
+    L.marker([REGION.lat, REGION.lon]).addTo(mapa)
+        .bindPopup("Tu región: " + REGION.nombre);
+    L.circle([REGION.lat, REGION.lon], {
+        radius: RADIO_KM * 1000, color: "#38bdf8", dashArray: "6", fill: false
+    }).addTo(mapa);
+
+    const capaSismos = L.layerGroup().addTo(mapa);
+
+    function fechaMx(iso) {
+        return new Date(iso).toLocaleString("es-MX", {
+            timeZone: "America/Mexico_City",
+            dateStyle: "short", timeStyle: "short"
+        });
+    }
+
+    function celda(fila, texto) {
+        const td = document.createElement("td");
+        td.textContent = texto;
+        fila.appendChild(td);
+    }
+
+    async function cargar() {
+        const dias = document.getElementById("dias").value;
+        const estado = document.getElementById("estado");
+        estado.textContent = "Cargando...";
+
+        const respuesta = await fetch("/api/panel?dias=" + dias);
+        const datos = await respuesta.json();
+        if (!respuesta.ok) {
+            throw new Error(datos.error || "No se pudo cargar el panel");
+        }
+
+        const nivel = document.getElementById("nivel");
+        nivel.style.display = "block";
+        nivel.className = "nivel nivel-" + datos.resumen.nivel;
+        nivel.textContent = datos.resumen.mensaje;
+
+        const sismos = datos.sismos;
+        document.getElementById("total").textContent = sismos.length;
+        document.getElementById("maxima").textContent =
+            datos.resumen.maxima_cercana ? datos.resumen.maxima_cercana.toFixed(1) : "--";
+        document.getElementById("cercano").textContent =
+            sismos.length
+            ? Math.min(...sismos.map(s => s.distancia)).toFixed(0) + " km"
+            : "--";
+
+        capaSismos.clearLayers();
+        sismos.forEach(s => {
+            L.circleMarker([s.latitud, s.longitud], {
+                radius: Math.max(4, s.magnitud * 2),
+                color: "#38bdf8", fillColor: "#38bdf8", fillOpacity: 0.6
+            }).addTo(capaSismos).bindPopup(
+                document.createTextNode(
+                    `${s.lugar} | M ${s.magnitud} | ${s.distancia.toFixed(0)} km`
+                )
+            );
+        });
+
+        const tablaSismos = document.getElementById("sismos");
+        tablaSismos.replaceChildren();
+        sismos.forEach(s => {
+            const fila = document.createElement("tr");
+            celda(fila, fechaMx(s.fecha));
+            celda(fila, s.lugar);
+            celda(fila, s.magnitud);
+            celda(fila, s.profundidad + " km");
+            celda(fila, s.distancia.toFixed(0) + " km");
+            tablaSismos.appendChild(fila);
+        });
+        if (!sismos.length) {
+            const fila = document.createElement("tr");
+            celda(fila, "Sin sismos registrados en el radio durante este periodo");
+            tablaSismos.appendChild(fila);
+        }
+
+        const lugares = document.getElementById("lugares");
+        lugares.replaceChildren();
+        datos.lugares.forEach(l => {
+            const fila = document.createElement("tr");
+            celda(fila, l.lugar);
+            celda(fila, l.eventos);
+            lugares.appendChild(fila);
+        });
+        if (!datos.lugares.length) {
+            const fila = document.createElement("tr");
+            celda(fila, "Sin sismos registrados en el periodo");
+            celda(fila, "");
+            lugares.appendChild(fila);
+        }
+
+        estado.textContent = "Sismos en tu radio: " + sismos.length +
+            " · Periodo: " + datos.dias + " día(s)";
+    }
+
+    async function actualizarSSN() {
+        const boton = document.getElementById("boton");
+        boton.disabled = true;
+        document.getElementById("estado").textContent = "Consultando el SSN...";
+        try {
+            const respuesta = await fetch("/actualizar");
+            const datos = await respuesta.json();
+            if (!respuesta.ok) throw new Error(datos.error);
+            await cargar();
+        } catch (error) {
+            document.getElementById("estado").textContent = "Error: " + error.message;
+        } finally {
+            boton.disabled = false;
+        }
+    }
+
+    cargar().catch(error => {
+        document.getElementById("estado").textContent = "Error: " + error.message;
+    });
+    setInterval(() => cargar().catch(() => {}), 60000);
+</script>
+{% endblock %}

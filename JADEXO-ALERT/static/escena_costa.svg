@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e1b4b"/>
+      <stop offset="0.45" stop-color="#7c2d12"/>
+      <stop offset="0.7" stop-color="#f97316"/>
+      <stop offset="1" stop-color="#fbbf24"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fde68a" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c4a6e"/>
+      <stop offset="1" stop-color="#042f2e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#cielo)"/>
+  <circle cx="1150" cy="560" r="330" fill="url(#halo)"/>
+  <circle cx="1150" cy="560" r="115" fill="#fde68a"/>
+  <rect y="600" width="1600" height="400" fill="url(#mar)"/>
+  <g stroke="#fbbf24" fill="none" stroke-linecap="round">
+    <path d="M900 640 H1400" stroke-opacity="0.7" stroke-width="5"/>
+    <path d="M950 675 H1350" stroke-opacity="0.55" stroke-width="4"/>
+    <path d="M1000 710 H1300" stroke-opacity="0.4" stroke-width="3"/>
+    <path d="M1060 745 H1240" stroke-opacity="0.3" stroke-width="3"/>
+    <path d="M1100 780 H1200" stroke-opacity="0.2" stroke-width="2"/>
+  </g>
+  <path d="M0 640 Q200 618 400 640 T800 640 T1200 640 T1600 640 V660 H0Z" fill="#0e7490" opacity="0.5"/>
+  <path d="M0 820 Q300 780 600 830 T1200 810 T1600 830 V1000 H0Z" fill="#1c1917"/>
+  <g fill="#0a0a0a">
+    <path d="M150 850 Q140 700 170 560" stroke="#0a0a0a" stroke-width="14" fill="none"/>
+    <path d="M170 560 Q120 500 60 530 Q120 520 170 560Z"/>
+    <path d="M170 560 Q230 490 300 520 Q230 530 170 560Z"/>
+    <path d="M170 560 Q160 480 130 440 Q175 490 175 560Z"/>
+    <path d="M330 860 Q320 720 350 600" stroke="#0a0a0a" stroke-width="12" fill="none"/>
+    <path d="M350 600 Q300 540 240 570 Q300 560 350 600Z"/>
+    <path d="M350 600 Q410 530 480 560 Q410 570 350 600Z"/>
+    <path d="M350 600 Q340 520 310 480 Q355 530 355 600Z"/>
+  </g>
+</svg>
